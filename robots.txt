@@ -1,10 +1,5 @@
-# DEV: keep search engines out until launch.
-# AT LAUNCH (main branch), replace everything below with:
-#   User-agent: *
-#   Disallow: /members/
-#   Disallow: /admin/
-#   Disallow: /welcome/
-#   Disallow: /api/
-#   Sitemap: https://easystartai.co.uk/sitemap.xml
+# This file is NOT used: functions/_middleware.js writes robots.txt itself.
+# On easystartai.co.uk it lets search engines in (keeping /members/, /admin/, /welcome/ and /api/ out)
+# and points to the sitemap. On every other address (dev, admin, previews) it says "keep out".
 User-agent: *
 Disallow: /

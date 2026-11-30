@@ -34,6 +34,8 @@ async function cfLists(env, token) {
   return (d.result || []).length + ' Zero Trust lists can be read';
 }
 
+import { LIVE_LINKS, missingLiveLinks } from '../_launch/links.js';
+
 export async function onRequestGet({ env }) {
   const settings = SETTINGS.map((s) => ({ name: s.name, what: s.what, optional: !!s.optional, present: !!env[s.name] }));
   const db = env.PIP_DB;
@@ -75,7 +77,12 @@ export async function onRequestGet({ env }) {
       return 'Working (Brevo switches off keys that go unused for 90 days, and this check counts as use)';
     }),
   ]);
-  const order = ['Database', "Pip's AI", 'Members library', 'Automatic list changes', 'Payments', 'Purchase messages from Stripe', 'Emails'];
+  // Live Stripe links pasted into functions/_launch/links.js (grey until they are all there, never red).
+  const total = Object.keys(LIVE_LINKS).length, missing = missingLiveLinks();
+  checks.push(missing
+    ? { name: 'Live payment links', what: 'functions/_launch/links.js', ok: null, msg: (total - missing) + ' of ' + total + ' live Stripe links pasted in. Until each one is there, the live site sends buyers to the Contact page instead' }
+    : { name: 'Live payment links', what: 'functions/_launch/links.js', ok: true, msg: 'All ' + total + ' live Stripe links are in' });
+  const order = ['Database', "Pip's AI", 'Members library', 'Automatic list changes', 'Payments', 'Purchase messages from Stripe', 'Emails', 'Live payment links'];
   checks.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
 
   // Pip usage today (UTC day, same as the limit) against the site-wide cap.

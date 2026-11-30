@@ -8,7 +8,9 @@
 // Images live in /email/ on the site (email apps can't show SVG). On dev that folder needs an
 // Access Bypass app, or the images show as blank boxes (setup guide Part 11).
 
-export const PORTAL_LINK = 'https://billing.stripe.com/p/login/test_3cI5kDbRhdL1e0T7f85AQ00'; // LAUNCH: swap for the live link
+import { linkFor } from '../_launch/links.js';
+// Test portal link. Emails about the live site get the live link from functions/_launch/links.js.
+export const PORTAL_LINK = 'https://billing.stripe.com/p/login/test_3cI5kDbRhdL1e0T7f85AQ00';
 export const SUPPORT = 'support@easystartai.co.uk';
 
 export const THEMES = {
@@ -167,6 +169,7 @@ export function welcomeEmail(key, { site, name, email }) {
   const first = String(name || '').trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + esc(first) + ',' : 'Hi there,';
   const library = site + '/members/';
+  const portal = linkFor(site, PORTAL_LINK);
   const fill = (s) => String(s || '').replace(/\{\{site\}\}/g, site).replace(/\{\{accent\}\}/g, t.accent);
 
   const login = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0"><tr><td style="background:${t.soft};border-radius:14px;padding:16px 18px;font-family:${BODY_FONT};font-size:15px;line-height:1.6;color:${INK}">
@@ -190,7 +193,7 @@ export function welcomeEmail(key, { site, name, email }) {
     h2(t, 'Logging in'),
     login,
     pipRow(t, site, esc(p.pip)),
-    p.subscription ? `<p style="margin:18px 0 6px;font-size:15px;color:${MUTED}">Your plan renews monthly, and we'll remind you 7 days before each renewal. You can update your card or cancel any time: <a href="${PORTAL_LINK}" style="color:${t.accent}">Manage or cancel your plan</a> (enter the email you paid with).</p>` : '',
+    p.subscription ? `<p style="margin:18px 0 6px;font-size:15px;color:${MUTED}">Your plan renews monthly, and we'll remind you 7 days before each renewal. You can update your card or cancel any time: <a href="${portal}" style="color:${t.accent}">Manage or cancel your plan</a> (enter the email you paid with).</p>` : '',
     p.upsell ? `<p style="margin:18px 0 6px;font-size:15px;color:${MUTED}">${fill(p.upsell)}</p>` : '',
     `<p style="margin:18px 0 0">Any questions at all, just reply to this email or write to <a href="mailto:${SUPPORT}" style="color:${t.accent}">${SUPPORT}</a>. A real person reads every message.</p>`,
     `<p style="margin:16px 0 0">Mike<br><span style="color:${MUTED};font-size:14px">Easy Start AI</span></p>`,
@@ -205,7 +208,7 @@ export function welcomeEmail(key, { site, name, email }) {
     ...(p.items ? ['Good places to start:', ...p.items.map(([a, u]) => '- ' + a + ': ' + site + u), ''] : []),
     'How to log in (no password needed):', '1. Go to ' + library, '2. Enter the email you paid with' + (email ? ': ' + email : '') + '.', '3. We email you a 6-digit code. Type it in. (Check junk if it does not arrive.)', '',
     'Pip says: ' + p.pip, '',
-    ...(p.subscription ? ['Manage or cancel your plan: ' + PORTAL_LINK, ''] : []),
+    ...(p.subscription ? ['Manage or cancel your plan: ' + portal, ''] : []),
     'Questions? Reply to this email or write to ' + SUPPORT + '.', '', 'Mike', 'Easy Start AI',
   ].join('\n');
   return { subject: p.subject, html, text, theme: p.theme, list: p.list };

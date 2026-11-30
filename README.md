@@ -2,22 +2,25 @@
 
 The website for Mike's friendly AI help business. It's a single page, `index.html`, with no build step.
 
-Hosted on Cloudflare Pages: any change saved here goes live automatically.
+Hosted on Cloudflare Pages: the `main` branch is the live site (easystartai.co.uk) and `dev` is the locked test site (dev.easystartai.co.uk). A change saved to a branch goes live on that site automatically. Full plain-English launch steps for Mike: `/mnt/project-files/website/launch-checklist.md` in the project.
 
-The password lock is switched off for now. Search engines are still asked not to list the site (robots.txt and a noindex tag). The old lock code is in the git history if we want it back.
+## Launch switches are automatic
+`functions/_middleware.js` runs in front of every page and checks the address:
+- **easystartai.co.uk (and www)**: search engines are welcome (robots.txt lets them in, keeps /members/, /admin/, /welcome/ and /api/ out, and points to the sitemap). No yellow "Development site" bar. Stripe TEST links are swapped for the live ones in `functions/_launch/links.js`; any test link with no live partner yet becomes the Contact page (buy buttons) or an email to support@ (cancel link), so a real customer never reaches a test checkout.
+- **Every other address** (dev, admin, *.pages.dev): a `noindex` header on everything, a "keep out" robots.txt, the dev bar, and the test links.
+So merging dev into main needs no edits, and dev keeps working in test mode after launch. The `robots.txt` file itself is not used. Anything between `<!--DEV-ONLY-->` and `<!--/DEV-ONLY-->` in a page only shows on dev. The admin System health tab shows how many live links are pasted in.
 
 ## Launch checklist (members and payments)
 - Merge dev into main so /welcome/ and /members/ exist on the live site (Stripe redirects to easystartai.co.uk/welcome/).
-- Swap the seven Stripe TEST links in the PAY list in index.html for live-mode links. (Starter is £10 and Plus £25 since 27 Nov 2026.) Also swap the TEST "member session £35" link in members/plus/before-your-call/index.html.
-- Billing portal ("Manage or cancel your plan"): in LIVE Stripe, Settings > Billing > Customer portal, copy the sandbox settings (cancel at end of period, reasons on, no email change, no plan switching), activate the login link, and swap the TEST link `billing.stripe.com/p/login/test_...` in members/index.html, welcome/index.html and terms/index.html. Set the return URL and privacy/terms links to easystartai.co.uk.
+- Paste the 13 live Payment Links and the live portal login link into `functions/_launch/links.js` (each next to its test link). Leave the test links in the pages alone: the live site swaps them automatically. (Starter is £10 and Plus £25 since 27 Nov 2026.)
+- Billing portal ("Manage or cancel your plan"): in LIVE Stripe, Settings > Billing > Customer portal, copy the sandbox settings (cancel at end of period, reasons on, no email change, no plan switching), activate the login link, and paste the live login link into `functions/_launch/links.js` (it replaces the test link on members/index.html, welcome/index.html, terms/index.html and in welcome emails). Set the return URL and privacy/terms links to easystartai.co.uk.
 - Recreate the Stripe Workflow "Email Mike when a plan ends" in live mode (sandbox workflows don't carry over).
 - Automatic list changes (setup guide Part 10): add STRIPE_WEBHOOK_SECRET (live webhook to https://easystartai.co.uk/api/stripe-webhook, events checkout.session.completed, checkout.session.async_payment_succeeded, customer.subscription.deleted) and CF_LIST_TOKEN (Zero Trust: Edit) under Production. Test with one live purchase and check the admin "Automatic list changes" log.
 - Purchase alerts (setup guide Part 9): recreate the "New purchase: add to list" workflow in live mode, give every live Payment Link the metadata `add_to_list` (the list name), and add a live restricted key (Checkout Sessions, Products, Prices: Read) as `STRIPE_READ_KEY` under Production for the admin "Recent purchases" panel.
-- Emails (setup guide Part 11): add `BREVO_API_KEY` under **Production**, and swap the test portal link in `functions/_email/templates.js` (PORTAL_LINK) for the live one.
-- Swap the eight TEST "buy" links in members/library.json (5 Plus guides at £9, 3 parent guides) for live-mode links.
+- Emails (setup guide Part 11): add `BREVO_API_KEY` under **Production**. (The portal link in welcome emails comes from `functions/_launch/links.js`.)
 - Set up Cloudflare Access for easystartai.co.uk/members paths (same apps as on dev).
 - Check CF_API_TOKEN (secret) and CF_ACCOUNT_ID (text) exist for the **Production** environment too (Pages Settings, environment dropdown). dev uses the Preview copies; the live site needs Production ones or the library can't show plans. Test at easystartai.co.uk/members/me (should say "configured":true).
-- Switch on search indexing: remove the noindex tag in index.html and replace robots.txt with the launch version written in its comments (it keeps /members/, /admin/, /welcome/ and /api/ out and points to the sitemap). Then submit https://easystartai.co.uk/sitemap.xml in Google Search Console and Bing Webmaster Tools.
+- Search indexing switches on by itself on easystartai.co.uk (see "Launch switches are automatic"). After launch, submit https://easystartai.co.uk/sitemap.xml in Google Search Console and Bing Webmaster Tools.
 - Legal pages (/privacy/, /terms/, /cookies/): fill every amber [PLACEHOLDER] (legal name, ICO number), then remove the "Draft, not legal advice" banner.
 - Cloudflare Access: set Session duration to 30 days on every members app (the Cookies page says 30 days).
 - Stripe: Settings > Billing > Subscriptions and emails, turn on "Send emails about upcoming renewals" 7 days before (the Terms promise this).
