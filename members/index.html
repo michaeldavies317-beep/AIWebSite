@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='44' width='14' height='14' rx='5' fill='%230f8a74' opacity='.45'/%3E%3Crect x='22' y='32' width='14' height='26' rx='5' fill='%230f8a74' opacity='.72'/%3E%3Crect x='40' y='20' width='14' height='38' rx='5' fill='%230f8a74'/%3E%3Ccircle cx='47' cy='9' r='6.5' fill='%23ffd166'/%3E%3C/svg%3E">
+<title>Your library · Easy Start AI Members</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/members/members.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/members/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="44" width="14" height="14" rx="5" fill="var(--accent)" opacity=".45"/><rect x="22" y="32" width="14" height="26" rx="5" fill="var(--accent)" opacity=".72"/><rect x="40" y="20" width="14" height="38" rx="5" fill="var(--accent)"/><circle cx="47" cy="9" r="6.5" fill="var(--sun)"/></svg><span>Easy Start <span class="ai">AI</span> <small>Members</small></span></a>
+  <nav class="mnav" aria-label="Members"><a href="/members/">Library</a><a href="/">Main site</a><a href="/cdn-cgi/access/logout">Log out</a></nav>
+</div></header>
+<main><div class="wrap stack" style="gap:24px">
+<div class="stack">
+  <h1 id="greet">Welcome to your library</h1>
+  <p class="lead" id="plan">Checking your plan…</p>
+</div>
+<div class="grid" id="cards" aria-live="polite"></div>
+<div class="note" id="upsell" hidden></div>
+<section class="ask" id="ask" aria-labelledby="ask-h">
+  <div class="stack" style="gap:6px">
+    <h2 id="ask-h">Ask Mike</h2>
+    <p class="small" id="askPromise">Send Mike a question about anything AI. He'll reply by email.</p>
+  </div>
+  <form id="askForm" class="stack" novalidate>
+    <div class="row2">
+      <label><span>Your first name <span class="small">(optional)</span></span><input name="name" maxlength="80" autocomplete="given-name"></label>
+      <label>What's it about?<select name="topic" id="askTopic"><option>Using an AI tool</option><option>A guide or template</option><option>My call or session</option><option>My plan or payment</option><option>Something else</option></select></label>
+    </div>
+    <label>Your question<textarea name="message" rows="5" maxlength="5000" required placeholder="Tell Mike what you're trying to do and where you're stuck. Screenshots? Just reply to his email with them."></textarea></label>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Send to Mike</button><span class="small" id="askStatus" role="status"></span></div>
+  </form>
+</section>
+<div class="note"><strong>Manage or cancel your plan.</strong> Update your card, see your receipts or cancel at any time. <a href="https://billing.stripe.com/p/login/test_3cI5kDbRhdL1e0T7f85AQ00" target="_blank" rel="noopener">Manage or cancel your plan</a>. Enter the email you paid with and Stripe will send you a link. If you cancel, you keep access until the end of the month you've paid for.</div>
+<p class="small">New tips and templates are added regularly. Prefer email? Write to support@easystartai.co.uk from the email you signed in with and Mike will see your plan.</p>
+</div></main>
+<footer><div class="wrap"><span>© 2026 Easy Start AI</span><span>Questions? support@easystartai.co.uk</span><span style="display:flex;gap:12px;flex-wrap:wrap"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a></span></div></footer>
+<script>
+(async()=>{
+  const LABEL={free:'Free',starter:'Starter',plus:'Plus',parents:'Parent guide'};
+  const ORDER=['free','starter','parents','plus'];
+  // Which plans does this member have? Ask the site (it checks Mike's Cloudflare email lists).
+  let me=null;try{const r=await fetch('/members/me',{credentials:'same-origin',redirect:'manual',cache:'no-store'});if(r.ok)me=await r.json();}catch(e){}
+  const known=!!(me&&me.configured);
+  const has=new Set(known?me.plans:[]);
+  const st=has.has('starter'),pl=has.has('plus'),pa=has.has('parents');
+  const mine=new Set(['free']);if(st)mine.add('starter');if(pl){mine.add('plus');mine.add('starter');mine.add('parents');}if(pa)mine.add('parents');has.forEach(p=>{if(p.startsWith('guide_'))mine.add(p);});const gu=[...has].some(p=>p.startsWith('guide_'));const pg=['guide_under10','guide_10to13','guide_family'].some(p=>has.has(p));
+  const top=pl?'plus':(st&&pa?'starter and parents':(st?'starter':(pa||pg?'parents':(gu?'guide':'free'))));
+  const names={plus:'Plus','starter and parents':'Starter and Parent guide',starter:'Starter',parents:'Parent guide',free:'Free',guide:'Single guide'};
+  const who=me&&me.email?' ('+me.email+')':'';
+  document.getElementById('plan').textContent=known?'Your plan: '+names[top]+who+'. Everything you can open is shown first.':'Signed in'+who+'. Open anything below; if it isn\'t in your plan, you\'ll see a "no access" page.';
+  if(!known){ORDER.forEach(r=>mine.add(r));}
+  let data;try{data=await (await fetch('/members/library.json',{cache:'no-store'})).json();}catch(e){document.getElementById('cards').textContent='Sorry, the library didn\'t load. Please refresh the page.';return;}
+  const items=data.items.slice().sort((a,b)=>(b.who.some(w=>mine.has(w))-a.who.some(w=>mine.has(w)))||b.added.localeCompare(a.added));
+  const cards=document.getElementById('cards');
+  items.forEach(it=>{
+    const ok=it.who.some(w=>mine.has(w));
+    const need=ORDER.find(r=>it.who.includes(r))||'plus';
+    const buy=!ok&&it.price;const el=document.createElement(ok||buy?'a':'div');el.className='card'+(ok?'':' locked');if(ok)el.href=it.url;else if(buy)el.href=it.buy||(need==='parents'?'/#parents':'/#personal-plans');
+    const meta=document.createElement('div');meta.className='meta';
+    const pill=document.createElement('span');pill.className='pill r-'+need;pill.textContent=LABEL[need];
+    const k=document.createElement('span');k.textContent=it.kind;meta.append(pill,k);
+    const h=document.createElement('h3');h.textContent=it.title;
+    const p=document.createElement('p');p.className='small';p.textContent=it.blurb||'';
+    const act=document.createElement('span');act.className='act';act.textContent=ok?'Open →':(buy?'Buy it now, '+it.price+(need==='parents'?', or all three for £15 →':', or get it with Plus →'):'Included with '+LABEL[need]);
+    el.append(meta,h,p,act);cards.appendChild(el);
+  });
+  if(known&&!pl){const u=document.getElementById('upsell');u.hidden=false;u.innerHTML='Want everything? <strong>Plus</strong> opens every tip, template and guide, with replies within one working day. <a href="/#personal-plans">See plans</a>';}
+})();
+</script>
+<script>
+(()=>{
+  const f=document.getElementById('askForm'),st=document.getElementById('askStatus'),pr=document.getElementById('askPromise');
+  fetch('/members/ask',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(d&&d.promise)pr.textContent='Send Mike a question about anything AI. As a '+(d.tier==='plus'?'Plus':'Starter')+' member you\'ll get a reply '+d.promise+' (Monday to Friday), by email to '+d.email+'.';
+    else if(d&&d.email)pr.textContent='Send Mike a question. He\'ll reply by email to '+d.email+'.';
+  }).catch(()=>{});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(f));
+    if(String(data.message||'').trim().length<5){st.textContent='Please write your question first.';f.message.focus();return;}
+    const b=f.querySelector('button');b.disabled=true;st.textContent='Sending…';
+    try{
+      const r=await fetch('/members/ask',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.ok){f.reset();st.textContent=d.replyBy?'Sent! Mike will reply by '+d.replyBy+'.':'Sent! Mike will reply by email.';}
+      else st.textContent=d.error||'Sorry, that didn\'t send. Please email support@easystartai.co.uk.';
+    }catch(err){st.textContent='Sorry, that didn\'t send. Please email support@easystartai.co.uk.';}
+    b.disabled=false;
+  });
+})();
+</script>
+</body>
+</html>

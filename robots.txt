@@ -1,2 +1,5 @@
+# This file is NOT used: functions/_middleware.js writes robots.txt itself.
+# On easystartai.co.uk it lets search engines in (keeping /members/, /admin/, /welcome/ and /api/ out)
+# and points to the sitemap. On every other address (dev, admin, previews) it says "keep out".
 User-agent: *
-Allow: /
+Disallow: /
